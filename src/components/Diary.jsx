@@ -111,11 +111,12 @@ export function DiaryCard({ s, d, onEdit, onPhoto, toast, showDate = true }) {
   return (
     <article className="diary-card">
       <header>
-        <Sticker name={d.sticker} size={46} />
-        <div className="grow">
+        <div className="diary-head-text">
           {showDate && <b className="diary-date">{fmtLong(d.date)} <small>{weekday(d.date)}</small></b>}
           <span className="diary-by"><Avatar p={author} size={20} /> {author.name}{mine ? '（我）' : ''}</span>
         </div>
+        <Sticker name={d.sticker} size={46} />
+        <span className="grow" />
         {mine && (
           <div className="card-actions">
             <button className="mini" onClick={() => onEdit(d)} aria-label="編輯"><Pencil size={15} /></button>

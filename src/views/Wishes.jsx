@@ -16,20 +16,12 @@ export default function Wishes({ s, toast, onDiary }) {
   const [cat, setCat] = useState('all');
   const [status, setStatus] = useState('todo');
   const [edit, setEdit] = useState(null);
-  const [quick, setQuick] = useState('');
   const all = s.wishes;
-  const done = all.filter((w) => w.done).length;
   const list = useMemo(() => all
     .filter((w) => cat === 'all' || w.cat === cat)
     .filter((w) => status === 'all' || (status === 'done' ? w.done : !w.done))
     .sort((a, b) => (a.done === b.done ? (a.done ? (b.doneDate || '').localeCompare(a.doneDate || '') : (b.createdAt || 0) - (a.createdAt || 0)) : a.done ? 1 : -1)), [all, cat, status]);
 
-  const addQuick = async () => {
-    if (!quick.trim()) return;
-    const c = cat === 'all' ? 'place' : cat;
-    await s.saveWish({ title: quick.trim(), cat: c, icon: WISH_CATS[c].icon, note: '', done: false, createdBy: s.me });
-    setQuick(''); toast('加進願望清單了！');
-  };
   const toggle = async (w) => {
     await s.saveWish({ ...w, done: !w.done, doneDate: w.done ? '' : todayKey(), doneBy: w.done ? '' : s.me });
     if (!w.done) toast('🎉 達成一個願望！');
@@ -42,16 +34,6 @@ export default function Wishes({ s, toast, onDiary }) {
         <button className="pill-btn" onClick={() => setEdit({ title: '', cat: cat === 'all' ? 'place' : cat, icon: WISH_CATS[cat === 'all' ? 'place' : cat].icon, note: '', link: '', done: false, createdBy: s.me })}><Plus size={16} strokeWidth={3} /> 新增</button>
       </div>
 
-      <section className="card wish-progress">
-        <div className="grow">
-          <b>一起完成了 <span className="num">{done}</span> / <span className="num">{all.length}</span> 個願望</b>
-          <span className="bar"><i style={{ width: `${all.length ? (done / all.length) * 100 : 0}%` }} /></span>
-        </div>
-        <div className="quick-add">
-          <input placeholder="說好要一起去／一起完成的事…" value={quick} maxLength={40} onChange={(e) => setQuick(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && addQuick()} />
-          <button className="icon-btn active" onClick={addQuick} aria-label="新增"><Plus size={20} strokeWidth={3} /></button>
-        </div>
-      </section>
 
       <div className="toolbar">
         <Seg value={status} onChange={setStatus} options={[['todo', '還沒完成'], ['done', '已完成'], ['all', '全部']]} />

@@ -312,6 +312,7 @@ input[type=date] { min-height: 44px; }
 .diary-card header { display: flex; align-items: center; gap: 10px; }
 .diary-date { display: block; font-weight: 900; font-size: 0.9375rem; }
 .diary-date small { font-weight: 700; opacity: .55; font-size: 0.75rem; }
+.diary-head-text { min-width: 0; }
 .diary-by { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8125rem; font-weight: 700; opacity: .8; }
 .diary-title { font-size: 1.0625rem; font-weight: 900; margin: 10px 0 0; }
 .diary-content { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; line-height: 1.75; }
