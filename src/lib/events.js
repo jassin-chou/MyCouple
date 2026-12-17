@@ -121,36 +121,3 @@ export function markedDays({ couple, anniversaries = [], year }) {
   return map;
 }
 
-// ---------- 加到行事曆 ----------
-const compact = (k) => k.replace(/-/g, '');
-export function googleCalendarUrl({ title, date, yearly, details = '' }) {
-  const p = new URLSearchParams({
-    action: 'TEMPLATE',
-    text: title,
-    dates: `${compact(date)}/${compact(addDays(date, 1))}`,
-    details: details || '來自 MyCouple 💕',
-  });
-  if (yearly) p.set('recur', 'RRULE:FREQ=YEARLY');
-  return `https://calendar.google.com/calendar/render?${p.toString()}`;
-}
-
-export function buildICS(items) {
-  const esc = (s) => String(s).replace(/[,;\\]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MyCouple//TW', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:MyCouple 紀念日'];
-  items.forEach((e, i) => {
-    lines.push(
-      'BEGIN:VEVENT',
-      `UID:mycouple-${i}-${compact(e.date)}@mycouple`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${compact(e.date)}`,
-      `DTEND;VALUE=DATE:${compact(addDays(e.date, 1))}`,
-      `SUMMARY:${esc(e.title)}`,
-      ...(e.yearly ? ['RRULE:FREQ=YEARLY'] : []),
-      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.title)}`, 'TRIGGER:-P1D', 'END:VALARM',
-      'END:VEVENT',
-    );
-  });
-  lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
-}

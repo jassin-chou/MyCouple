@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import { UserRound, HeartHandshake, Palette, Type, Bell, Database, LogOut, ChevronRight, ChevronLeft, Copy, RefreshCw, Link2, Unlink, Check, Download, Sparkles, Trash2 } from 'lucide-react';
+import { UserRound, HeartHandshake, Palette, Type, Database, LogOut, ChevronRight, ChevronLeft, Copy, RefreshCw, Link2, Check, Download, Sparkles, Trash2, Camera } from 'lucide-react';
 import { Avatar, Toggle } from '../components/ui.jsx';
-import { RemindSettings } from './Events.jsx';
 import { Sticker, AVATAR_STICKERS } from '../lib/stickers.jsx';
-import { THEMES, FONT_FAMILIES, FONT_SIZES, copyText, download, fmtDate } from '../lib/utils.js';
+import { THEMES, THEME_GROUPS, FONT_FAMILIES, FONT_SIZES, compressAvatar, copyText, download, fmtDate } from '../lib/utils.js';
 
 const SECTIONS = [
   ['profile', UserRound, '我的資料'],
   ['couple', HeartHandshake, '情侶空間與邀請'],
   ['theme', Palette, '主題配色'],
   ['font', Type, '字體'],
-  ['remind', Bell, '紀念日提醒'],
   ['data', Database, '資料'],
 ];
 
@@ -21,7 +19,6 @@ export default function Settings({ s, toast, isDesktop, section, setSection }) {
     couple: <CoupleSpace s={s} toast={toast} />,
     theme: <ThemePanel s={s} />,
     font: <FontPanel s={s} />,
-    remind: <RemindSettings s={s} toast={toast} />,
     data: <DataPanel s={s} toast={toast} />,
   }[cur];
   const title = SECTIONS.find(([k]) => k === cur)?.[2];
@@ -70,6 +67,7 @@ function Profile({ s, toast }) {
   const [nick, setNick] = useState(p.nickname || '');
   const [bd, setBd] = useState(p.birthday || '');
   useEffect(() => { setNick(p.nickname || ''); setBd(p.birthday || ''); }, [p.nickname, p.birthday]);
+  const me = s.profileOf(s.me);
   const save = async () => { await s.updateProfile({ nickname: nick.trim() || '我', birthday: bd }); toast('已儲存'); };
   return (
     <>
@@ -77,16 +75,26 @@ function Profile({ s, toast }) {
         <Avatar p={s.profileOf(s.me)} size={84} ring />
         <div className="form grow">
           <label>暱稱<input value={nick} maxLength={12} placeholder="另一半看到的名字" onChange={(e) => setNick(e.target.value)} /></label>
-          <label>生日 <small className="muted">（會出現在紀念日提醒）</small><input type="date" value={bd} onChange={(e) => setBd(e.target.value)} /></label>
+          <label>生日 <small className="muted">（會出現在紀念日）</small><input type="date" value={bd} onChange={(e) => setBd(e.target.value)} /></label>
           <button className="big-btn" onClick={save}>儲存</button>
         </div>
       </div>
       <div className="card">
         <h3 className="card-title">頭像</h3>
         <div className="avatar-grid">
-          {p.photo && <button className={p.usePhoto ? 'on' : ''} onClick={() => s.updateProfile({ usePhoto: true })}><img src={p.photo} alt="" referrerPolicy="no-referrer" /><small>Google 照片</small></button>}
+          <label className={`avatar-upload ${me.mode === 'upload' ? 'on' : ''}`}>
+            {p.avatarImg ? <img src={p.avatarImg} alt="" /> : <span className="upload-ic"><Camera size={22} /></span>}
+            <small>{p.avatarImg ? '換一張' : '上傳照片'}</small>
+            <input type="file" accept="image/*" onChange={async (e) => {
+              const f = e.target.files[0]; e.target.value = '';
+              if (!f) return;
+              try { await s.updateProfile({ avatarImg: await compressAvatar(f), avatarMode: 'upload' }); toast('頭貼已更新'); } catch (err) { toast(err.message); }
+            }} />
+          </label>
+          {p.avatarImg && me.mode !== 'upload' && <button onClick={() => s.updateProfile({ avatarMode: 'upload' })}><img src={p.avatarImg} alt="" /><small>我的照片</small></button>}
+          {p.photo && <button className={me.mode === 'google' ? 'on' : ''} onClick={() => s.updateProfile({ avatarMode: 'google' })}><img src={p.photo} alt="" referrerPolicy="no-referrer" /><small>Google</small></button>}
           {AVATAR_STICKERS.map((k) => (
-            <button key={k} className={!p.usePhoto && (p.avatar || 'bunny') === k ? 'on' : ''} onClick={() => s.updateProfile({ avatar: k, usePhoto: false })}><Sticker name={k} size={46} /></button>
+            <button key={k} className={me.mode === 'sticker' && (p.avatar || 'bunny') === k ? 'on' : ''} onClick={() => s.updateProfile({ avatar: k, avatarMode: 'sticker' })}><Sticker name={k} size={46} /></button>
           ))}
         </div>
       </div>
@@ -112,11 +120,6 @@ function CoupleSpace({ s, toast }) {
     const text = `來 MyCouple 跟我綁定情侶空間吧 💕\n邀請碼：${inv.code}\n${link}`;
     if (navigator.share) { try { await navigator.share({ title: 'MyCouple 邀請', text }); return; } catch { /* 取消 */ } }
     await copyText(text); toast('已複製邀請訊息');
-  };
-  const leave = async () => {
-    if (!confirm(partner ? `確定要解除綁定？\n你將離開這個情侶空間，${partner.name} 仍可以看到過去的紀錄。` : '確定要離開這個空間？')) return;
-    if (!confirm('再確認一次：解除後需要重新邀請才能回來喔')) return;
-    await s.leaveCouple();
   };
 
   return (
@@ -155,8 +158,6 @@ function CoupleSpace({ s, toast }) {
       ) : (
         <div className="card bound-card"><Check size={20} strokeWidth={3} /> 你和 {partner.name} 已經綁定，這個空間只有你們兩人看得到。</div>
       )}
-
-      <button className="big-btn danger" onClick={leave}><Unlink size={17} /> {partner ? '解除綁定' : '離開這個空間'}</button>
     </>
   );
 }
@@ -166,16 +167,26 @@ function ThemePanel({ s }) {
   return (
     <>
       <p className="muted">主題會套用到整個情侶空間，兩個人看到的顏色一樣。</p>
-      <div className="theme-grid">
-        {Object.entries(THEMES).map(([k, t]) => (
-          <button key={k} className={`theme-card ${cur === k ? 'on' : ''}`} style={{ background: t.paper, color: t.ink }} onClick={() => s.updateCouple({ theme: k })}>
-            <div className="theme-preview" style={{ background: t.bg, backgroundImage: `radial-gradient(${t.bg2} 22%, transparent 24%)`, backgroundSize: '10px 10px' }}>
-              {[t.pri, t.sec, t.accent].map((c) => <i key={c} style={{ background: c }} />)}
-            </div>
-            <b>{cur === k && <Check size={16} strokeWidth={3} />} {t.name}</b>
-          </button>
-        ))}
-      </div>
+      {THEME_GROUPS.map(([g, keys]) => (
+        <section key={g} className="theme-section">
+          <h3>{g} <small className="muted">{g === '繽紛' ? '網點背景、亮眼配色' : '純色背景、只有兩個主色，比較樸素'}</small></h3>
+          <div className="theme-grid">
+            {keys.map((k) => {
+              const t = THEMES[k];
+              const dots = t.plain ? {} : { backgroundImage: `radial-gradient(${t.bg2} 22%, transparent 24%)`, backgroundSize: '10px 10px' };
+              const colors = t.plain ? [t.pri, t.priInk, t.sec] : [t.pri, t.sec, t.accent];
+              return (
+                <button key={k} className={`theme-card ${cur === k ? 'on' : ''}`} style={{ background: t.paper, color: t.ink }} onClick={() => s.updateCouple({ theme: k })}>
+                  <div className="theme-preview" style={{ background: t.bg, ...dots }}>
+                    {colors.map((c, i) => <i key={i} style={{ background: c }} />)}
+                  </div>
+                  <b>{cur === k && <Check size={16} strokeWidth={3} />} {t.name}</b>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </>
   );
 }

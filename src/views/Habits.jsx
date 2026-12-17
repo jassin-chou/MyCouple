@@ -26,23 +26,6 @@ export default function Habits({ s, toast }) {
     return arr.filter((u) => members.includes(u)).length / members.length;
   };
 
-  const stats = useMemo(() => {
-    const past = days.filter((k) => k <= today);
-    let sum = 0, perfect = 0, total = 0, streak = 0, best = 0;
-    past.forEach((k) => {
-      let dayAll = habits.length > 0, any = false;
-      habits.forEach((h) => {
-        const v = val(h, k); sum += v; if (v < 1) dayAll = false; if (v > 0) any = true;
-        const arr = s.checksMap[k]?.[h.id] || [];
-        total += h.mode === 'together' ? (arr.length ? 1 : 0) : arr.length;
-      });
-      if (dayAll) perfect++;
-      streak = any ? streak + 1 : 0; best = Math.max(best, streak);
-    });
-    const rate = past.length && habits.length ? Math.round((sum / (past.length * habits.length)) * 100) : 0;
-    return { rate, perfect, total, best };
-  }, [days, habits, s.checksMap, today]); // eslint-disable-line
-
   const move = (n) => {
     if (range === 'week') setAnchor(addDays(anchor, 7 * n));
     else if (range === 'month') { const d = parseKey(anchor); d.setDate(1); d.setMonth(d.getMonth() + n); setAnchor(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`); }
@@ -103,12 +86,6 @@ export default function Habits({ s, toast }) {
             </div>
           </div>
 
-          <div className="stat-row">
-            <div className="stat"><b className="num" style={{ color: 'var(--priInk)' }}>{stats.rate}<small>%</small></b><span>打卡率</span></div>
-            <div className="stat"><b className="num" style={{ color: 'var(--secInk)' }}>{stats.perfect}<small>天</small></b><span>完美打卡</span></div>
-            <div className="stat"><b className="num" style={{ color: '#2FB37A' }}>{stats.total}</b><span>總完成數</span></div>
-            <div className="stat"><b className="num" style={{ color: '#E8913A' }}>{stats.best}<small>天</small></b><span>最高連續</span></div>
-          </div>
         </>
       )}
 

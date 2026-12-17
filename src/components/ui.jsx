@@ -37,7 +37,7 @@ export function Sheet({ title, onClose, children, className = '', head, wide }) 
 export function Avatar({ p, size = 40, ring }) {
   return (
     <span className={`avatar ${ring ? 'ring' : ''}`} style={{ width: size, height: size }}>
-      {p?.usePhoto ? <img src={p.photo} alt="" referrerPolicy="no-referrer" /> : <Sticker name={p?.avatar || 'bunny'} size={size * 0.86} />}
+      {p?.image ? <img src={p.image} alt="" referrerPolicy="no-referrer" /> : <Sticker name={p?.avatar || 'bunny'} size={size * 0.86} />}
     </span>
   );
 }

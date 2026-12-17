@@ -57,7 +57,9 @@ export function useCouple() {
 
   const profileOf = useCallback((id) => {
     const p = couple?.profiles?.[id] || {};
-    return { uid: id, name: p.nickname || p.name || (id === me ? '我' : 'TA'), avatar: p.avatar || (id === me ? 'bunny' : 'bear'), photo: p.photo || '', birthday: p.birthday || '', usePhoto: Boolean(p.usePhoto && p.photo) };
+    const mode = p.avatarMode || (p.usePhoto ? 'google' : 'sticker');
+    const image = mode === 'upload' ? p.avatarImg || '' : mode === 'google' ? p.photo || '' : '';
+    return { uid: id, name: p.nickname || p.name || (id === me ? '我' : 'TA'), avatar: p.avatar || (id === me ? 'bunny' : 'bear'), photo: p.photo || '', birthday: p.birthday || '', image, mode };
   }, [couple?.profiles, me]);
 
   const checksMap = useMemo(() => Object.fromEntries(data.checks.map((c) => [c.id, c])), [data.checks]);
@@ -85,12 +87,6 @@ export function useCouple() {
     const inv = await backend.createInvite(user, couple.id);
     await backend.update(`couples/${couple.id}`, { invite: inv });
     return inv;
-  });
-
-  const leaveCouple = wrap(async () => {
-    if (couple?.invite?.code) await backend.deleteInvite(couple.invite.code);
-    await backend.update(`couples/${couple.id}`, { members: couple.members.filter((x) => x !== me) });
-    await backend.set(`users/${me}`, { coupleId: null });
   });
 
   const updateCouple = wrap((patch) => backend.update(`couples/${couple.id}`, { ...patch, updatedAt: Date.now() }));
@@ -192,7 +188,7 @@ export function useCouple() {
     mode: backend.mode, user, userDoc, couple, me, partnerId, isMember, error, setError, profileOf, checksMap,
     ...data,
     signIn: wrap(() => backend.signIn()), signOut: wrap(() => backend.signOut()),
-    createCouple, joinCouple, createInvite, leaveCouple, updateCouple, updateProfile,
+    createCouple, joinCouple, createInvite, updateCouple, updateProfile,
     saveDiary, deleteDiary, getPhoto, toggleReaction, addComment, deleteComment,
     saveHabit, deleteHabit, reorderHabits, toggleCheck,
     saveAnniversary: saveDoc('anniversaries'), deleteAnniversary: removeDoc('anniversaries'),

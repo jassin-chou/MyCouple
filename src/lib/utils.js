@@ -54,23 +54,53 @@ export function ymdSince(start, today = todayKey()) {
 }
 
 // ---------- 主題（整個情侶空間共用）----------
-// pri = 主色（粉）、sec = 輔色、accent = 強調色
+// pri = 主色、sec = 輔色、accent = 強調色（按鈕）
+// 「繽紛」系列有網點背景；「簡約」系列只用兩個主色、純色背景、較淡的陰影
 export const THEMES = {
   strawberry: { name: '草莓牛奶', bg: '#F9B9C8', bg2: '#FCD3DD', pri: '#FFC9D6', priInk: '#E8457C', sec: '#C6E6F2', secInk: '#2A93B8', accent: '#FFD66B', paper: '#FFFDFB', ink: '#2B2222', soft: '#FFF1F4', line: '#2B2222' },
+  sakura: { name: '櫻花', bg: '#F6C6D4', bg2: '#FADCE5', pri: '#FFD6E0', priInk: '#D94F7A', sec: '#D8EFC9', secInk: '#4F9A3A', accent: '#FFE38A', paper: '#FFFDFC', ink: '#2B2222', soft: '#FFF2F6', line: '#2B2222' },
   peach: { name: '蜜桃汽水', bg: '#FFB48F', bg2: '#FFD0B5', pri: '#FFD0BD', priInk: '#E8613A', sec: '#FFE7A3', secInk: '#C98A00', accent: '#8FD3C1', paper: '#FFFDF9', ink: '#2B2222', soft: '#FFF3EB', line: '#2B2222' },
-  matcha: { name: '抹茶拿鐵', bg: '#A9D18E', bg2: '#C8E4B4', pri: '#FFD3D3', priInk: '#E0566A', sec: '#D6EFC4', secInk: '#4E9A2E', accent: '#FFDD6E', paper: '#FFFFFB', ink: '#263022', soft: '#F2F9EC', line: '#263022' },
-  lavender: { name: '薰衣草', bg: '#BBA8EC', bg2: '#D5C9F5', pri: '#F7C9E6', priInk: '#C83A98', sec: '#CFE4FB', secInk: '#3B7FD0', accent: '#FFD86B', paper: '#FFFDFF', ink: '#272233', soft: '#F6F2FD', line: '#272233' },
-  sky: { name: '晴空', bg: '#8CCBEA', bg2: '#B7DFF3', pri: '#FFCBD8', priInk: '#E2507C', sec: '#BDE8E1', secInk: '#1F9989', accent: '#FFD45C', paper: '#FFFFFF', ink: '#1F2630', soft: '#EFF8FD', line: '#1F2630' },
-  milktea: { name: '奶茶', bg: '#D7B899', bg2: '#E7D2BE', pri: '#F6D0C4', priInk: '#C2543C', sec: '#E9DFC9', secInk: '#8A6A2B', accent: '#F7C96B', paper: '#FFFCF7', ink: '#33261C', soft: '#FAF3EA', line: '#33261C' },
+  grapefruit: { name: '葡萄柚', bg: '#FF9E8A', bg2: '#FFC0B2', pri: '#FFD1C7', priInk: '#E04B3A', sec: '#FFF0B3', secInk: '#B38600', accent: '#9ADBC5', paper: '#FFFDFB', ink: '#2B2222', soft: '#FFF2EE', line: '#2B2222' },
   lemon: { name: '檸檬氣泡', bg: '#F7D96A', bg2: '#FBE9A3', pri: '#FFC4C4', priInk: '#E0414B', sec: '#BDE6F6', secInk: '#1F8DC0', accent: '#7FD39A', paper: '#FFFFFB', ink: '#2B2A1E', soft: '#FFFAE3', line: '#2B2A1E' },
-  night: { name: '星空', bg: '#262842', bg2: '#33365A', pri: '#F49BB8', priInk: '#FF86B0', sec: '#8FD6E8', secInk: '#6FD3EA', accent: '#FFD66B', paper: '#2F3150', ink: '#F4F1FA', soft: '#3A3D60', line: '#0F1020' },
+  matcha: { name: '抹茶拿鐵', bg: '#A9D18E', bg2: '#C8E4B4', pri: '#FFD3D3', priInk: '#E0566A', sec: '#D6EFC4', secInk: '#4E9A2E', accent: '#FFDD6E', paper: '#FFFFFB', ink: '#263022', soft: '#F2F9EC', line: '#263022' },
+  mintchoco: { name: '薄荷巧克力', bg: '#9ED9C8', bg2: '#C3E9DE', pri: '#C9EDE2', priInk: '#23866A', sec: '#E6D3C3', secInk: '#7A5236', accent: '#FFD86B', paper: '#FFFFFD', ink: '#2A2420', soft: '#EEF9F5', line: '#2A2420' },
+  sky: { name: '晴空', bg: '#8CCBEA', bg2: '#B7DFF3', pri: '#FFCBD8', priInk: '#E2507C', sec: '#BDE8E1', secInk: '#1F9989', accent: '#FFD45C', paper: '#FFFFFF', ink: '#1F2630', soft: '#EFF8FD', line: '#1F2630' },
+  soda: { name: '藍色汽水', bg: '#7FB8F0', bg2: '#A9D0F6', pri: '#FFD0DB', priInk: '#E2507C', sec: '#FFF1A8', secInk: '#B38A00', accent: '#A8E6CF', paper: '#FFFFFF', ink: '#1E2633', soft: '#EEF6FE', line: '#1E2633' },
+  lavender: { name: '薰衣草', bg: '#BBA8EC', bg2: '#D5C9F5', pri: '#F7C9E6', priInk: '#C83A98', sec: '#CFE4FB', secInk: '#3B7FD0', accent: '#FFD86B', paper: '#FFFDFF', ink: '#272233', soft: '#F6F2FD', line: '#272233' },
+  taro: { name: '芋泥', bg: '#C9B3E6', bg2: '#DDCEF0', pri: '#E8DAF7', priInk: '#8A55C9', sec: '#FFF4DC', secInk: '#A47A2E', accent: '#FFD86B', paper: '#FFFEFC', ink: '#2A2433', soft: '#F7F2FC', line: '#2A2433' },
+  milktea: { name: '奶茶', bg: '#D7B899', bg2: '#E7D2BE', pri: '#F6D0C4', priInk: '#C2543C', sec: '#E9DFC9', secInk: '#8A6A2B', accent: '#F7C96B', paper: '#FFFCF7', ink: '#33261C', soft: '#FAF3EA', line: '#33261C' },
+  night: { name: '星空', bg: '#262842', bg2: '#33365A', pri: '#F49BB8', priInk: '#FF86B0', sec: '#8FD6E8', secInk: '#6FD3EA', accent: '#FFD66B', paper: '#2F3150', ink: '#F4F1FA', soft: '#3A3D60', line: '#0F1020', dark: true },
 };
+
+// 簡約雙色：c1 主色（淺／深）、c2 輔色（淺／深）
+const plain = (name, bg, paper, ink, [c1, c1Ink], [c2, c2Ink], soft, dark = false) => ({
+  name, bg, bg2: bg, paper, ink, line: ink, soft, pri: c1, priInk: c1Ink, sec: c2, secInk: c2Ink, accent: c1, plain: true, dark,
+});
+Object.assign(THEMES, {
+  mono: plain('黑白', '#ECECEC', '#FFFFFF', '#222222', ['#E4E4E4', '#222222'], ['#F6F6F6', '#666666'], '#F5F5F5'),
+  oat: plain('燕麥奶', '#EFE8DD', '#FFFDF9', '#3B3128', ['#E6D6C0', '#8A6440'], ['#F4EEE5', '#8A7A66'], '#F7F2EA'),
+  mist: plain('霧藍', '#E3E9EF', '#FFFFFF', '#26303B', ['#CCDAE8', '#46638A'], ['#EEF2F6', '#6B7F95'], '#F2F5F9'),
+  sage: plain('鼠尾草', '#E5EBE1', '#FFFFFC', '#2C3329', ['#CBD8C2', '#5B7A4D'], ['#F2EFE6', '#8C8366'], '#F3F6F0'),
+  rose: plain('乾燥玫瑰', '#F1E6E4', '#FFFCFB', '#3A2E2D', ['#EAD2CE', '#A55E5A'], ['#F3EEEC', '#8D7774'], '#F8F1F0'),
+  apricot: plain('杏桃', '#F6EAE0', '#FFFDFA', '#3A2D25', ['#F3D1BB', '#B8653A'], ['#FBF6F1', '#8C7565'], '#FAF2EC'),
+  butter: plain('奶油', '#F5EFDC', '#FFFEF8', '#35301F', ['#F0E1A9', '#9C7A17'], ['#FBF8EE', '#8A8160'], '#FAF6E8'),
+  charcoal: plain('炭灰', '#232326', '#2E2E33', '#EDEDF0', ['#E7B6C4', '#F0B8C8'], ['#3F3F46', '#B9B9C2'], '#38383F', true),
+});
+THEMES.charcoal.line = '#0E0E10';
+
+export const THEME_GROUPS = [
+  ['繽紛', Object.keys(THEMES).filter((k) => !THEMES[k].plain)],
+  ['簡約雙色', Object.keys(THEMES).filter((k) => THEMES[k].plain)],
+];
 
 export function applyTheme(key) {
   const t = THEMES[key] || THEMES.strawberry;
   const r = document.documentElement.style;
-  Object.entries(t).forEach(([k, v]) => k !== 'name' && r.setProperty(`--${k}`, v));
-  document.documentElement.dataset.theme = key;
+  ['bg', 'bg2', 'pri', 'priInk', 'sec', 'secInk', 'accent', 'paper', 'ink', 'soft', 'line'].forEach((k) => r.setProperty(`--${k}`, t[k]));
+  const d = document.documentElement.dataset;
+  d.theme = key;
+  d.plain = t.plain ? '1' : '';
+  d.dark = t.dark ? '1' : '';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', t.bg);
 }
 
@@ -147,6 +177,18 @@ function draw(img, max, quality) {
   ctx.drawImage(img, 0, 0, w, h);
   return { data: c.toDataURL('image/jpeg', quality), w, h };
 }
+// 頭貼：置中裁成正方形 256px
+export async function compressAvatar(file) {
+  const img = await loadImage(file);
+  const side = Math.min(img.naturalWidth, img.naturalHeight);
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 256, 256);
+  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
 export async function compressImage(file) {
   const img = await loadImage(file);
   let max = 1600, q = 0.82, full = draw(img, max, q);

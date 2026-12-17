@@ -1,6 +1,6 @@
 # 💕 MyCouple 我們的小日子
 
-情侶專用的紀錄網站：日記＋照片、月曆／年曆貼圖總覽、一起打卡（Habit Tracker）、紀念日倒數與提醒、各自的記事本、願望清單。
+情侶專用的紀錄網站：日記＋照片、月曆／年曆貼圖總覽、一起打卡（Habit Tracker）、紀念日倒數、各自的記事本、願望清單。
 視覺延續「漫畫記帳 Comic Money」的粗描邊、錯位陰影、網點背景，並加上一整套手繪 SVG 可愛貼圖。
 React + Vite 前端，Firebase（Google 登入 + Firestore）雲端同步，GitHub Actions 自動部署到 GitHub Pages。
 
@@ -8,17 +8,17 @@ React + Vite 前端，Firebase（Google 登入 + Firestore）雲端同步，GitH
 
 | 功能 | 說明 |
 |---|---|
-| 在一起天數 | 首頁大大的「在一起第 N 天」，拆成 年／月／日，顯示下一個 100 天里程碑 |
+| 首頁 | 以月曆為主體，上方一條精簡的「在一起第 N 天」，右側（手機在下方）是選取日期的日記 |
 | 日記 | 每天可寫多篇，選一張心情貼圖、標題、內容、最多 9 張照片；另一半可以按愛心、留言 |
 | 月曆／年曆 | 月曆每格顯示當天日記的貼圖縮圖（兩人各一張）、紀念日愛心、有照片的小點；年曆一次看 12 個月 |
 | 相簿 | 所有日記照片集中成牆，點開看大圖、左右滑動 |
-| 一起打卡 | 自訂項目（圖示、顏色），「各自打卡」格子左右兩半分別是兩人，「一起完成」任一人勾就算；週／月／年報表，打卡率、完美打卡、總完成數、最高連續 |
-| 紀念日 | 自動算每 100 天、每週年、雙方生日，加上情人節／白色情人節／520／七夕（自動換算農曆）／聖誕／跨年，以及自訂紀念日（可每年重複） |
-| 提醒 | 網頁通知（可選當天／前 1、3、7、14 天）、一鍵加到 Google 日曆、匯出 .ics 匯入手機行事曆（不開網頁也會提醒） |
+| 一起打卡 | 自訂項目（圖示、顏色），「各自打卡」格子左右兩半分別是兩人，「一起完成」任一人勾就算；週／月／年報表 |
+| 紀念日 | 在一起天數與總小時數，自動算每 100 天、每週年、雙方生日，加上情人節／白色情人節／520／七夕（自動換算農曆）／聖誕／跨年，以及自訂紀念日（可每年重複） |
 | 記事本 | 兩人各自建立記事本（封面顏色、圖示），雙方都看得到，只有擁有者能編輯 |
 | 願望清單 | 想去的地方／旅行／想吃的／想一起做／共同目標，完成時蓋「達成！」章，可一鍵寫成日記 |
-| 主題與字體 | 8 種主題（草莓牛奶、蜜桃汽水、抹茶拿鐵、薰衣草、晴空、奶茶、檸檬氣泡、星空）、6 種字型、4 種字級，**整個情侶空間共用** |
-| 貼圖與圖示 | 49 張手繪 SVG 貼圖（心情、美食、動物、天氣、愛心、生活）＋ 100 多個線條圖示 |
+| 主題與字體 | 13 種繽紛主題（網點背景）＋ 8 種簡約雙色主題（純色背景、只有兩個主色）、6 種字型、4 種字級，**整個情侶空間共用** |
+| 貼圖與圖示 | 201 張手繪 SVG 貼圖，分 12 類（心情、飲料、美食、甜點水果、約會、生活、學習工作、交通旅行、運動、動物、天氣自然、節日）＋ 100 多個線條圖示 |
+| 頭貼 | 可上傳自己的照片（自動裁成正方形壓縮）、用 Google 大頭照，或選動物貼圖 |
 | RWD | 手機：底部導覽＋寫日記浮動按鈕、底部彈出面板；平板：加寬單欄；桌機：側邊欄＋多欄（首頁左資訊右大月曆、記事本三欄） |
 | PWA | 可「加入主畫面」當 App 用；Firestore 離線快取 |
 
@@ -32,7 +32,7 @@ React + Vite 前端，Firebase（Google 登入 + Firestore）雲端同步，GitH
    - 只能憑「指向這個空間且未過期」的邀請碼加入，而且**空間只剩 1 人時**才能加入 → 最多 2 人
    - 邀請碼無法被列舉（只能用代碼直接讀）
    - 日記、照片只有作者能改；另一半只能按愛心／留言。記事本只有擁有者能改
-5. 任一方可「解除綁定」離開空間。
+5. 綁定後成員固定，無法解除或替換（避免被他人加入）。
 
 > 為什麼不用 Email 邀請？邀請碼不需要寄信服務、也不用知道對方的 Gmail，傳 LINE 就好；規則層面同樣安全。
 
@@ -84,7 +84,7 @@ npm run dev
 users/{uid}                        { coupleId }
 invites/{code}                     { coupleId, createdBy, expiresAt }
 couples/{cid}                      { members[2], owner, title, startDate, theme, fontFamily, fontSize, holidays,
-                                     profiles{uid:{nickname, avatar, photo, usePhoto, birthday}}, invite{code, expiresAt} }
+                                     profiles{uid:{nickname, avatar, avatarMode, avatarImg, photo, birthday}}, invite{code, expiresAt} }
   ├ diaries/{id}                   { date, author, sticker, title, content, photos[{id, thumb, w, h}], reactions{uid:true}, comments[] }
   ├ photos/{id}                    { data(壓縮後 JPEG), w, h, author, diaryId }
   ├ habits/{id}                    { name, icon, color, mode:'each'|'together', order }
@@ -101,9 +101,9 @@ couples/{cid}                      { members[2], owner, title, startDate, theme,
 src/
   lib/backend.js      Firebase / localStorage 兩種資料層、邀請碼
   lib/useCouple.js    全站狀態與所有讀寫動作
-  lib/stickers.jsx    手繪 SVG 貼圖
+  lib/stickers*.jsx   手繪 SVG 貼圖（sticker-kit 為共用零件）
   lib/icons.jsx       線條圖示對照表
-  lib/events.js       里程碑、節日（含農曆七夕）、生日、Google 日曆／.ics
+  lib/events.js       里程碑、節日（含農曆七夕）、生日
   lib/utils.js        日期、主題、字體、照片壓縮
   components/         共用 UI、日記編輯器／卡片／看大圖
   views/              首頁、日記、打卡、紀念日、記事本、願望、設定、登入／建立空間
@@ -111,5 +111,4 @@ src/
 
 ## 限制
 
-- 網頁通知只有在網頁（或加到主畫面的 App）開著時才會跳；要「不開也提醒」請用 .ics 匯出或加到 Google 日曆。真正的推播需要 Cloud Functions（Blaze 方案）。
 - 照片存在 Firestore，單張上限約 1MB（已自動壓縮）。

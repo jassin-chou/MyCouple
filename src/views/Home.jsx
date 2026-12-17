@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, PenLine, Heart, Sparkles, CalendarDays, Grid3x3, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PenLine, Heart, CalendarDays, Grid3x3 } from 'lucide-react';
 import { Avatar, Seg, Empty, IconBadge } from '../components/ui.jsx';
 import { DiaryCard } from '../components/Diary.jsx';
 import { Sticker } from '../lib/stickers.jsx';
 import { buildEvents, markedDays } from '../lib/events.js';
-import { daysInMonth, fmtDate, fmtLong, pad, todayKey, togetherDays, weekday, WEEK, ymdSince } from '../lib/utils.js';
+import { daysInMonth, fmtDate, fmtLong, pad, todayKey, togetherDays, weekday, WEEK } from '../lib/utils.js';
 
-export default function Home({ s, focus, onWrite, onEdit, onPhoto, toast, go, isDesktop }) {
+export default function Home({ s, focus, onWrite, onEdit, onPhoto, toast, go }) {
   const today = todayKey();
   const [mode, setMode] = useState('month');
   const [ym, setYm] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) }));
@@ -67,57 +67,41 @@ export default function Home({ s, focus, onWrite, onEdit, onPhoto, toast, go, is
     </section>
   );
 
-  if (!isDesktop) {
-    return (
-      <div className="home">
-        <TogetherHero s={s} events={events} onEvents={() => go('events')} />
-        {calendar}
-        {dayPanel}
-        <TodayHabits s={s} go={go} />
-        <Upcoming events={events.slice(0, 4)} onMore={() => go('events')} />
-      </div>
-    );
-  }
   return (
     <div className="home">
+      <CoupleStrip s={s} events={events} onEvents={() => go('events')} />
       <div className="home-grid">
-        <div className="home-left">
-          <TogetherHero s={s} events={events} onEvents={() => go('events')} />
-                    <TodayHabits s={s} go={go} />
-          <Upcoming events={events.slice(0, 4)} onMore={() => go('events')} />
-        </div>
-        <div className="home-right">
-          {calendar}
-          {dayPanel}
-        </div>
+        <div className="home-main">{calendar}</div>
+        <div className="home-side">{dayPanel}</div>
       </div>
     </div>
   );
 }
 
-// ---------- 在一起幾天 ----------
-function TogetherHero({ s, events, onEvents }) {
+// ---------- 在一起幾天（精簡橫條）----------
+function CoupleStrip({ s, events, onEvents }) {
   const c = s.couple;
   const me = s.profileOf(s.me);
   const partner = s.partnerId ? s.profileOf(s.partnerId) : null;
   const n = togetherDays(c.startDate);
-  const { y, m, d } = ymdSince(c.startDate);
-  const next = events.find((e) => e.kind === 'milestone');
-  const soon = events.find((e) => e.daysLeft <= 7 && e.kind !== 'milestone');
+  const next = events[0];
   return (
-    <section className="hero card">
-      <div className="hero-couple">
-        <div className="hero-person"><Avatar p={me} size={58} ring /><small>{me.name}</small></div>
-        <div className="hero-heart"><Heart size={26} fill="currentColor" strokeWidth={2.4} /></div>
-        <div className="hero-person">{partner ? <Avatar p={partner} size={58} ring /> : <span className="avatar ghost" style={{ width: 58, height: 58 }}>?</span>}<small>{partner ? partner.name : '等待另一半'}</small></div>
+    <section className="couple-strip">
+      <div className="strip-avatars">
+        <Avatar p={me} size={38} />
+        <Heart className="strip-heart" size={16} fill="currentColor" strokeWidth={0} />
+        {partner ? <Avatar p={partner} size={38} /> : <span className="avatar ghost" style={{ width: 38, height: 38 }}>?</span>}
       </div>
-      <p className="hero-label">我們已經在一起</p>
-      <div className="hero-days"><span className="num">{n.toLocaleString()}</span><b>天</b></div>
-      <p className="hero-sub">{y ? `${y} 年 ` : ''}{m ? `${m} 個月 ` : ''}{d} 天 · 從 {fmtDate(c.startDate)} 開始</p>
-      <div className="hero-chips">
-        {next && <button className="hero-chip" onClick={onEvents}><Sparkles size={14} /> {next.title}{next.daysLeft ? ` · 還有 ${next.daysLeft} 天` : ' · 就是今天！'}</button>}
-        {soon && <button className="hero-chip hot" onClick={onEvents}><Sticker name={soon.sticker} size={18} /> {soon.title}{soon.daysLeft ? ` · ${soon.daysLeft} 天後` : ' · 今天！'}</button>}
+      <div className="strip-text grow">
+        <b>在一起第 <span className="num">{n.toLocaleString()}</span> 天</b>
+        <small className="muted">共 {(n * 24).toLocaleString()} 小時 · 從 {fmtDate(c.startDate)} 開始</small>
       </div>
+      {next && (
+        <button className="strip-next" onClick={onEvents}>
+          <Sticker name={next.sticker} size={22} />
+          <span><b>{next.title}</b><small>{next.daysLeft ? `還有 ${next.daysLeft} 天` : '就是今天'}</small></span>
+        </button>
+      )}
     </section>
   );
 }
@@ -189,56 +173,5 @@ function DayHabits({ s, date }) {
         <span key={h.id} className="habit-chip done" style={{ '--hc': h.color }}><IconBadge icon={h.icon} color={h.color} size="xs" /> {h.name}{h.mode === 'each' && (row[h.id] || []).length > 1 ? ' ×2' : ''}</span>
       ))}
     </div>
-  );
-}
-
-// ---------- 今日打卡（快速勾選）----------
-function TodayHabits({ s, go }) {
-  const t = todayKey();
-  const habits = [...s.habits].filter((h) => !h.archived).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  const row = s.checksMap[t] || {};
-  if (!habits.length) return null;
-  const doneN = habits.filter((h) => (h.mode === 'together' ? (row[h.id] || []).length : (row[h.id] || []).includes(s.me))).length;
-  return (
-    <section className="card today-habits">
-      <div className="card-title-row">
-        <h3 className="card-title">今日打卡 <small className="muted">{doneN}/{habits.length}</small></h3>
-        <button className="link-btn" onClick={() => go('habits')}>看報表</button>
-      </div>
-      <div className="habit-chips">
-        {habits.map((h) => {
-          const arr = row[h.id] || [];
-          const mine = h.mode === 'together' ? arr.length > 0 : arr.includes(s.me);
-          const partner = h.mode === 'each' && s.partnerId && arr.includes(s.partnerId);
-          return (
-            <button key={h.id} className={`habit-chip ${mine ? 'done' : ''}`} style={{ '--hc': h.color }} onClick={() => s.toggleCheck(t, h)}>
-              <IconBadge icon={h.icon} color={h.color} size="xs" />
-              {h.name}
-              {mine && <Check size={15} strokeWidth={3.4} />}
-              {partner && <span className="partner-dot" title="TA 也完成了"><Heart size={10} fill="currentColor" strokeWidth={0} /></span>}
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function Upcoming({ events, onMore }) {
-  if (!events.length) return null;
-  return (
-    <section className="card upcoming">
-      <div className="card-title-row">
-        <h3 className="card-title">即將到來</h3>
-        <button className="link-btn" onClick={onMore}>全部紀念日</button>
-      </div>
-      {events.map((e) => (
-        <div key={e.id} className="event-row compact">
-          <Sticker name={e.sticker} size={34} />
-          <div className="grow"><b>{e.title}</b><small className="muted">{fmtDate(e.date)} {weekday(e.date)}</small></div>
-          <span className={`countdown ${e.daysLeft === 0 ? 'today' : e.daysLeft <= 7 ? 'soon' : ''}`}>{e.daysLeft === 0 ? '今天' : <><span className="num">{e.daysLeft}</span> 天</>}</span>
-        </div>
-      ))}
-    </section>
   );
 }

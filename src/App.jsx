@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { House, BookHeart, CalendarCheck, CalendarHeart, NotebookPen, Flag, Settings as SettingsIcon, PenLine, LayoutGrid, ChevronRight, Maximize, Minimize } from 'lucide-react';
 import { useCouple } from './lib/useCouple.js';
 import { useMedia } from './lib/useMedia.js';
 import { applyFont, applyTheme, todayKey } from './lib/utils.js';
-import { buildEvents } from './lib/events.js';
 import { Sticker } from './lib/stickers.jsx';
 import { Avatar } from './components/ui.jsx';
 import { DiaryEditor, PhotoViewer } from './components/Diary.jsx';
@@ -58,24 +57,6 @@ export default function App() {
   useEffect(() => {
     if (s.couple && location.search.includes('join=')) history.replaceState(null, '', location.pathname);
   }, [s.couple]);
-
-  // 紀念日提醒（網頁開著時；每個日子每天最多提醒一次）
-  const events = useMemo(() => (s.couple ? buildEvents({ couple: s.couple, anniversaries: s.anniversaries, horizon: 30 }) : []), [s.couple, s.anniversaries]);
-  useEffect(() => {
-    const check = () => {
-      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const days = JSON.parse(localStorage.getItem('mc-remind-days') || '[0,1,7]');
-      events.filter((e) => days.includes(e.daysLeft)).forEach((e) => {
-        const key = `mc-notified-${e.id}-${todayKey()}`;
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(key, '1');
-        new Notification(e.daysLeft ? `${e.title} 還有 ${e.daysLeft} 天` : `今天是 ${e.title} 💕`, { body: e.daysLeft ? '記得準備一下喔～' : '祝你們有美好的一天！', icon: './icon.svg' });
-      });
-    };
-    check();
-    const id = setInterval(check, 10 * 60 * 1000);
-    return () => clearInterval(id);
-  }, [events]);
 
   // ---------- 畫面 ----------
   if (s.user === undefined) return <Splash />;
@@ -159,7 +140,7 @@ const NavBtn = ({ on, onClick, icon: I, label }) => (
 // 手機版「更多」
 function More({ s, go }) {
   const tiles = [
-    ['events', CalendarHeart, '紀念日', 'cake', '交往天數、節日提醒'],
+    ['events', CalendarHeart, '紀念日', 'cake', '交往天數、重要的日子'],
     ['wishes', Flag, '願望清單', 'suitcase', '說好要一起完成的事'],
     ['notes', NotebookPen, '記事本', 'book', '各自的小本子'],
     ['settings', SettingsIcon, '設定', 'sparkles', '主題、字體、邀請'],

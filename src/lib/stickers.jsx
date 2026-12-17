@@ -1,94 +1,7 @@
 // 可愛貼圖：全部手繪 SVG（粗描邊 + 小臉 + 腮紅），日記心情、紀念日、頭像都用這套
 // 資料庫只存 key（例如 'boba-milk'），畫面上用 <Sticker name="boba-milk" />
-const L = '#3B2B2B';
-const o = { stroke: L, strokeWidth: 2.4, strokeLinejoin: 'round', strokeLinecap: 'round' };
-const BLUSH = '#FF7FA0';
-
-function Eyes({ kind }) {
-  const xs = [-4.6, 4.6];
-  switch (kind) {
-    case 'happy':
-      return xs.map((x) => <path key={x} d={`M${x - 1.7} 0.9 Q${x} -1.7 ${x + 1.7} 0.9`} fill="none" {...o} strokeWidth={1.9} />);
-    case 'sleep':
-      return xs.map((x) => <path key={x} d={`M${x - 1.7} -0.3 Q${x} 1.7 ${x + 1.7} -0.3`} fill="none" {...o} strokeWidth={1.9} />);
-    case 'love':
-      return xs.map((x) => <path key={x} d={`M${x} 2 C${x - 3.6} -0.6 ${x - 2.3} -3.5 ${x} -1.5 C${x + 2.3} -3.5 ${x + 3.6} -0.6 ${x} 2 Z`} fill="#FF4D79" stroke={L} strokeWidth={1} strokeLinejoin="round" />);
-    case 'star':
-      return xs.map((x) => <path key={x} d={`M${x} -2.6 L${x + 0.8} -0.7 L${x + 2.6} 0 L${x + 0.8} 0.7 L${x} 2.6 L${x - 0.8} 0.7 L${x - 2.6} 0 L${x - 0.8} -0.7 Z`} fill={L} stroke={L} strokeWidth={0.8} strokeLinejoin="round" />);
-    case 'shy':
-      return [<path key="l" d="M-6.3 -1.5 L-3.6 0 L-6.3 1.5" fill="none" {...o} strokeWidth={1.8} />, <path key="r" d="M6.3 -1.5 L3.6 0 L6.3 1.5" fill="none" {...o} strokeWidth={1.8} />];
-    case 'wink':
-      return [<circle key="l" cx={-4.6} cy={0} r={1.7} fill={L} />, <path key="r" d="M2.9 0.4 Q4.6 -1.4 6.3 0.4" fill="none" {...o} strokeWidth={1.9} />];
-    case 'wow':
-      return xs.map((x) => <g key={x}><circle cx={x} cy={0} r={2.2} fill={L} /><circle cx={x + 0.7} cy={-0.7} r={0.7} fill="#fff" /></g>);
-    default:
-      return xs.map((x) => <g key={x}><circle cx={x} cy={0} r={1.75} fill={L} /><circle cx={x + 0.55} cy={-0.6} r={0.55} fill="#fff" /></g>);
-  }
-}
-
-function Mouth({ kind }) {
-  switch (kind) {
-    case 'happy': case 'star':
-      return <path d="M-2.6 2.1 Q0 6 2.6 2.1 Z" fill="#E5576F" {...o} strokeWidth={1.6} />;
-    case 'sad': case 'angry':
-      return <path d="M-2.2 4.4 Q0 2.4 2.2 4.4" fill="none" {...o} strokeWidth={1.8} />;
-    case 'sleep':
-      return <circle cx={0} cy={3.2} r={1} fill={L} />;
-    case 'wow':
-      return <ellipse cx={0} cy={3.6} rx={1.5} ry={1.9} fill={L} />;
-    case 'shy':
-      return <path d="M-2.2 3.2 Q-1.1 2.1 0 3.2 Q1.1 4.3 2.2 3.2" fill="none" {...o} strokeWidth={1.6} />;
-    case 'wink':
-      return <g><path d="M-2.4 2.3 Q0 4.9 2.4 2.3" fill="none" {...o} strokeWidth={1.8} /><path d="M0.2 3.6 Q1.4 6 2.4 3.4" fill="#FF7F99" stroke={L} strokeWidth={1.2} /></g>;
-    default:
-      return <path d="M-2.2 2.4 Q0 4.6 2.2 2.4" fill="none" {...o} strokeWidth={1.8} />;
-  }
-}
-
-function Face({ x = 24, y = 26, s = 1, e = 'smile', blush = true }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {blush && <><ellipse cx={-7.8} cy={3} rx={e === 'shy' ? 2.8 : 2.2} ry={e === 'shy' ? 1.7 : 1.3} fill={BLUSH} opacity={0.6} /><ellipse cx={7.8} cy={3} rx={e === 'shy' ? 2.8 : 2.2} ry={e === 'shy' ? 1.7 : 1.3} fill={BLUSH} opacity={0.6} /></>}
-      <Eyes kind={e} />
-      <Mouth kind={e} />
-      {e === 'angry' && <><path d="M-6.8 -3.6 L-2.8 -2" {...o} strokeWidth={1.8} /><path d="M6.8 -3.6 L2.8 -2" {...o} strokeWidth={1.8} /></>}
-      {e === 'sad' && <path d="M-5.6 2 Q-7 4.4 -5.6 5.4 Q-4.2 4.4 -5.6 2 Z" fill="#7CC6F2" stroke={L} strokeWidth={0.9} />}
-    </g>
-  );
-}
-
-const Shine = ({ d = 'M13 19 Q14.5 13 20 11' }) => <path d={d} fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" opacity={0.75} />;
-
-const mood = (fill, e) => () => (
-  <>
-    <circle cx="24" cy="25" r="17" fill={fill} {...o} />
-    <Shine />
-    <Face y={26} e={e} />
-    {e === 'sleep' && <path d="M33 6 h5 l-5 5 h5" fill="none" {...o} strokeWidth={1.8} />}
-  </>
-);
-
-const boba = (tea, straw) => () => (
-  <>
-    <path d="M27 14 L30.5 3.5" stroke={L} strokeWidth={6} strokeLinecap="round" />
-    <path d="M27 14 L30.5 3.5" stroke={straw} strokeWidth={2.8} strokeLinecap="round" />
-    <path d="M13.5 18 H34.5 L31.8 41 Q31.4 43.6 28.8 43.6 H19.2 Q16.6 43.6 16.2 41 Z" fill={tea} {...o} />
-    <rect x="11" y="13.5" width="26" height="5.5" rx="2.7" fill="#fff" {...o} />
-    <circle cx="20" cy="38.8" r="1.9" fill={L} /><circle cx="24" cy="40.2" r="1.9" fill={L} /><circle cx="28" cy="38.8" r="1.9" fill={L} />
-    <Face y={28} s={0.82} />
-  </>
-);
-
-function starPath(cx, cy, R, r, n = 5) {
-  const pts = [];
-  for (let i = 0; i < n * 2; i++) {
-    const a = (Math.PI / n) * i - Math.PI / 2;
-    const rr = i % 2 ? r : R;
-    pts.push(`${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`);
-  }
-  return 'M' + pts.join(' L') + ' Z';
-}
-const HEART = 'M24 41 C10 32 6 24 8 17 C10 10 19 9 24 16 C29 9 38 10 40 17 C42 24 38 32 24 41 Z';
+import { L, o, BLUSH, Eyes, Face, Shine, mood, boba, starPath, HEART } from './sticker-kit.jsx';
+import { MORE_STICKERS } from './stickers-more.jsx';
 
 export const STICKERS = {
   // ---------- 心情 ----------
@@ -104,11 +17,11 @@ export const STICKERS = {
   'mood-sleepy': { name: '想睡', g: '心情', r: mood('#C9B8F2', 'sleep') },
 
   // ---------- 美食 ----------
-  'boba-milk': { name: '珍奶', g: '美食', r: boba('#E9C49E', '#FF9EB8') },
-  'boba-matcha': { name: '抹茶', g: '美食', r: boba('#B5DB8F', '#7FD1C7') },
-  'boba-taro': { name: '芋頭', g: '美食', r: boba('#D4BDF2', '#FFD45C') },
+  'boba-milk': { name: '珍奶', g: '飲料', r: boba('#E9C49E', '#FF9EB8') },
+  'boba-matcha': { name: '抹茶', g: '飲料', r: boba('#B5DB8F', '#7FD1C7') },
+  'boba-taro': { name: '芋頭', g: '飲料', r: boba('#D4BDF2', '#FFD45C') },
   coffee: {
-    name: '咖啡', g: '美食', r: () => (
+    name: '咖啡', g: '飲料', r: () => (
       <>
         <path d="M17 11 Q15 8.5 17 6 Q19 3.5 17 1.5" fill="none" {...o} strokeWidth={1.8} opacity={0.6} />
         <path d="M24 11 Q22 8.5 24 6 Q26 3.5 24 1.5" fill="none" {...o} strokeWidth={1.8} opacity={0.6} />
@@ -120,7 +33,7 @@ export const STICKERS = {
     ),
   },
   cupcake: {
-    name: '杯子蛋糕', g: '美食', r: () => (
+    name: '杯子蛋糕', g: '甜點水果', r: () => (
       <>
         <path d="M14 28 H34 L31 43 H17 Z" fill="#8FD3E8" {...o} />
         <path d="M19.5 29 L20.5 42 M24 29 V42 M28.5 29 L27.5 42" stroke={L} strokeWidth={1.4} opacity={0.5} />
@@ -131,7 +44,7 @@ export const STICKERS = {
     ),
   },
   cake: {
-    name: '生日蛋糕', g: '美食', r: () => (
+    name: '生日蛋糕', g: '甜點水果', r: () => (
       <>
         <path d="M24 3.5 Q27 7 24 10 Q21 7 24 3.5 Z" fill="#FFB020" stroke={L} strokeWidth={1.6} strokeLinejoin="round" />
         <rect x="22.4" y="11" width="3.2" height="10.5" rx="1" fill="#8FD3E8" {...o} strokeWidth={1.8} />
@@ -142,7 +55,7 @@ export const STICKERS = {
     ),
   },
   icecream: {
-    name: '冰淇淋', g: '美食', r: () => (
+    name: '冰淇淋', g: '甜點水果', r: () => (
       <>
         <path d="M16 24 L24 44 L32 24 Z" fill="#F2C27B" {...o} />
         <path d="M19 28 L28 36 M22 25 L30 31 M29 28 L21 36 M26 25 L18 31" stroke={L} strokeWidth={1.2} opacity={0.45} />
@@ -152,7 +65,7 @@ export const STICKERS = {
     ),
   },
   donut: {
-    name: '甜甜圈', g: '美食', r: () => (
+    name: '甜甜圈', g: '甜點水果', r: () => (
       <>
         <circle cx="24" cy="25" r="17" fill="#EDBB7A" {...o} />
         <path d="M24 10.5 Q30 9.5 33.5 13.5 Q38.5 15 38 21 Q40 26 36.5 30 Q35.5 36 29.5 37 Q24 40.5 18.5 37 Q12.5 36 11.5 30 Q8 26 10 21 Q9.5 15 14.5 13.5 Q18 9.5 24 10.5 Z" fill="#FF9EB8" stroke={L} strokeWidth={1.8} strokeLinejoin="round" />
@@ -173,7 +86,7 @@ export const STICKERS = {
     ),
   },
   strawberry: {
-    name: '草莓', g: '美食', r: () => (
+    name: '草莓', g: '甜點水果', r: () => (
       <>
         <path d="M24 42 Q11 36 10 23 Q10 15 18 15 Q21 15 24 16.5 Q27 15 30 15 Q38 15 38 23 Q37 36 24 42 Z" fill="#FF6F7D" {...o} />
         <path d="M16 15 Q18 9 24 12.5 Q30 9 32 15 Q28 18.5 24 16 Q20 18.5 16 15 Z" fill="#7CC86A" {...o} strokeWidth={2} />
@@ -184,7 +97,7 @@ export const STICKERS = {
     ),
   },
   peach: {
-    name: '水蜜桃', g: '美食', r: () => (
+    name: '水蜜桃', g: '甜點水果', r: () => (
       <>
         <path d="M25 15 Q28.5 6 37 7.5 Q34.5 15.5 25 15 Z" fill="#7CC86A" {...o} strokeWidth={2} />
         <path d="M24 42 Q8.5 40 9.5 26.5 Q10.5 14 22 14.5 Q23.5 14.6 24 16.5 Q24.5 14.6 26 14.5 Q37.5 14 38.5 26.5 Q39.5 40 24 42 Z" fill="#FFB69B" {...o} />
@@ -303,7 +216,7 @@ export const STICKERS = {
 
   // ---------- 天氣 ----------
   sun: {
-    name: '晴天', g: '天氣', r: () => (
+    name: '晴天', g: '天氣自然', r: () => (
       <>
         {Array.from({ length: 8 }, (_, i) => {
           const a = (Math.PI / 4) * i, c = Math.cos(a), s = Math.sin(a);
@@ -315,7 +228,7 @@ export const STICKERS = {
     ),
   },
   cloud: {
-    name: '多雲', g: '天氣', r: () => (
+    name: '多雲', g: '天氣自然', r: () => (
       <>
         <path d="M13 37 Q5.5 37 5.5 30 Q5.5 23.5 12 23.5 Q12.5 15 21 14 Q28 13 31 19 Q33 17.5 36 18.5 Q42 20.5 41 27 Q44 29 43 33.5 Q42 37 38 37 Z" fill="#fff" {...o} />
         <Face y={28.5} s={0.9} />
@@ -323,7 +236,7 @@ export const STICKERS = {
     ),
   },
   rain: {
-    name: '下雨', g: '天氣', r: () => (
+    name: '下雨', g: '天氣自然', r: () => (
       <>
         <path d="M13 31 Q5.5 31 5.5 24 Q5.5 17.5 12 17.5 Q12.5 9 21 8 Q28 7 31 13 Q33 11.5 36 12.5 Q42 14.5 41 21 Q44 23 43 27.5 Q42 31 38 31 Z" fill="#CFE0F2" {...o} />
         {[[15, 36], [24, 39], [33, 36]].map(([x, y]) => <path key={x} d={`M${x} ${y - 3} Q${x + 2.4} ${y + 0.5} ${x} ${y + 2} Q${x - 2.4} ${y + 0.5} ${x} ${y - 3} Z`} fill="#7CC6F2" stroke={L} strokeWidth={1.4} strokeLinejoin="round" />)}
@@ -332,7 +245,7 @@ export const STICKERS = {
     ),
   },
   moon: {
-    name: '晚安', g: '天氣', r: () => (
+    name: '晚安', g: '天氣自然', r: () => (
       <>
         <path d="M29 7 Q14.5 8.5 12.5 22 Q11 36.5 24.5 41 Q35 44 41.5 34 Q29 35 23.5 26 Q19 16 29 7 Z" fill="#FFE07A" {...o} />
         <Face x={19.5} y={28} s={0.68} e="sleep" />
@@ -341,7 +254,7 @@ export const STICKERS = {
     ),
   },
   star: {
-    name: '星星', g: '天氣', r: () => (
+    name: '星星', g: '天氣自然', r: () => (
       <>
         <path d={starPath(24, 25.5, 20, 9.5)} fill="#FFD45C" {...o} strokeWidth={2.6} />
         <Face y={27.5} s={0.78} />
@@ -349,7 +262,7 @@ export const STICKERS = {
     ),
   },
   flower: {
-    name: '小花', g: '天氣', r: () => (
+    name: '小花', g: '天氣自然', r: () => (
       <>
         {Array.from({ length: 5 }, (_, i) => {
           const a = (Math.PI * 2 / 5) * i - Math.PI / 2;
@@ -361,7 +274,7 @@ export const STICKERS = {
     ),
   },
   rainbow: {
-    name: '彩虹', g: '天氣', r: () => (
+    name: '彩虹', g: '天氣自然', r: () => (
       <>
         {[['#FF8A80', 17], ['#FFD45C', 13.5], ['#8EC5E8', 10]].map(([c, r]) => (
           <g key={c}>
@@ -377,7 +290,7 @@ export const STICKERS = {
 
   // ---------- 愛心 ----------
   heart: {
-    name: '愛心', g: '愛心', r: () => (
+    name: '愛心', g: '約會', r: () => (
       <>
         <path d={HEART} fill="#FF8FAB" {...o} />
         <Shine d="M12 19 Q13 14 17.5 13" />
@@ -386,7 +299,7 @@ export const STICKERS = {
     ),
   },
   'two-hearts': {
-    name: '兩顆心', g: '愛心', r: () => (
+    name: '兩顆心', g: '約會', r: () => (
       <>
         <path d={HEART} fill="#FFC2D6" {...o} transform="translate(17 -2) scale(.55)" strokeWidth={4} />
         <path d={HEART} fill="#FF6F91" {...o} transform="translate(-2 6) scale(.8)" strokeWidth={3} />
@@ -395,7 +308,7 @@ export const STICKERS = {
     ),
   },
   kiss: {
-    name: '親親', g: '愛心', r: () => (
+    name: '親親', g: '約會', r: () => (
       <>
         <path d="M7 24 Q13 13.5 19.5 17.5 Q24 20 28.5 17.5 Q35 13.5 41 24 Q35 35 24 35.5 Q13 35 7 24 Z" fill="#FF5C7A" {...o} />
         <path d="M8 24 Q24 27.5 40 24" fill="none" {...o} strokeWidth={2} />
@@ -404,7 +317,7 @@ export const STICKERS = {
     ),
   },
   letter: {
-    name: '情書', g: '愛心', r: () => (
+    name: '情書', g: '約會', r: () => (
       <>
         <rect x="6.5" y="12.5" width="35" height="25" rx="3.5" fill="#FFF6E0" {...o} />
         <path d="M8 14.5 L24 27 L40 14.5" fill="none" {...o} />
@@ -413,7 +326,7 @@ export const STICKERS = {
     ),
   },
   ring: {
-    name: '戒指', g: '愛心', r: () => (
+    name: '戒指', g: '約會', r: () => (
       <>
         <circle cx="24" cy="30" r="11" fill="none" stroke={L} strokeWidth={7.4} />
         <circle cx="24" cy="30" r="11" fill="none" stroke="#FFD45C" strokeWidth={3.6} />
@@ -423,7 +336,7 @@ export const STICKERS = {
     ),
   },
   gift: {
-    name: '禮物', g: '愛心', r: () => (
+    name: '禮物', g: '約會', r: () => (
       <>
         <path d="M24 15 Q15.5 3.5 12 10.5 Q11 15.5 24 15 Z" fill="#FF8FAB" {...o} strokeWidth={2} />
         <path d="M24 15 Q32.5 3.5 36 10.5 Q37 15.5 24 15 Z" fill="#FF8FAB" {...o} strokeWidth={2} />
@@ -434,7 +347,7 @@ export const STICKERS = {
     ),
   },
   candy: {
-    name: '糖果', g: '愛心', r: () => (
+    name: '糖果', g: '甜點水果', r: () => (
       <>
         <path d="M15.5 24 L5.5 16.5 L8 24 L5.5 31.5 Z" fill="#FFD45C" {...o} strokeWidth={2} />
         <path d="M32.5 24 L42.5 16.5 L40 24 L42.5 31.5 Z" fill="#FFD45C" {...o} strokeWidth={2} />
@@ -444,7 +357,7 @@ export const STICKERS = {
     ),
   },
   sparkles: {
-    name: '閃亮亮', g: '愛心', r: () => (
+    name: '閃亮亮', g: '約會', r: () => (
       <>
         <path d="M22 6 Q24 20 37 23 Q24 26 22 41 Q20 26 7 23 Q20 20 22 6 Z" fill="#FFE07A" {...o} />
         <path d="M37.5 5.5 Q38.4 10.6 43 11.5 Q38.4 12.4 37.5 17.5 Q36.6 12.4 32 11.5 Q36.6 10.6 37.5 5.5 Z" fill="#FFB3C6" {...o} strokeWidth={1.8} />
@@ -466,7 +379,7 @@ export const STICKERS = {
     ),
   },
   suitcase: {
-    name: '旅行', g: '生活', r: () => (
+    name: '旅行', g: '交通旅行', r: () => (
       <>
         <path d="M18.5 15 V11 Q18.5 8.5 21 8.5 H27 Q29.5 8.5 29.5 11 V15" fill="none" {...o} strokeWidth={2.8} />
         <rect x="8.5" y="15" width="31" height="25" rx="4.5" fill="#FFB36B" {...o} />
@@ -477,7 +390,7 @@ export const STICKERS = {
     ),
   },
   plane: {
-    name: '飛機', g: '生活', r: () => (
+    name: '飛機', g: '交通旅行', r: () => (
       <>
         <path d="M20 21 L8.5 13 L5 15.5 L13.5 25 Z" fill="#8EC5E8" {...o} strokeWidth={2} />
         <path d="M23 30 L17.5 41.5 L20.5 42.5 L30 32 Z" fill="#8EC5E8" {...o} strokeWidth={2} />
@@ -507,7 +420,7 @@ export const STICKERS = {
     ),
   },
   book: {
-    name: '看書', g: '生活', r: () => (
+    name: '看書', g: '學習工作', r: () => (
       <>
         <path d="M24 14 Q16 8.5 6.5 11.5 V37 Q16 34 24 39 Q32 34 41.5 37 V11.5 Q32 8.5 24 14 Z" fill="#FFF6E0" {...o} />
         <path d="M24 14 V39" {...o} strokeWidth={2} />
@@ -527,7 +440,7 @@ export const STICKERS = {
     ),
   },
   workout: {
-    name: '運動', g: '生活', r: () => (
+    name: '運動', g: '運動', r: () => (
       <>
         <path d="M12 24 H36" stroke={L} strokeWidth={5.4} strokeLinecap="round" /><path d="M12 24 H36" stroke="#C8C8C8" strokeWidth={2.4} strokeLinecap="round" />
         <rect x="6" y="14" width="7.5" height="20" rx="2.5" fill="#FF8A80" {...o} />
@@ -539,8 +452,10 @@ export const STICKERS = {
   },
 };
 
-export const STICKER_GROUPS = ['心情', '美食', '動物', '天氣', '愛心', '生活'].map((g) => [g, Object.keys(STICKERS).filter((k) => STICKERS[k].g === g)]);
-export const AVATAR_STICKERS = ['cat', 'dog', 'bear', 'bunny', 'chick', 'ghost', 'mood-happy', 'mood-love', 'mood-wink', 'boba-milk', 'strawberry', 'peach'];
+Object.assign(STICKERS, MORE_STICKERS);
+
+export const STICKER_GROUPS = ['心情', '飲料', '美食', '甜點水果', '約會', '生活', '學習工作', '交通旅行', '運動', '動物', '天氣自然', '節日'].map((g) => [g, Object.keys(STICKERS).filter((k) => STICKERS[k].g === g)]);
+export const AVATAR_STICKERS = ['cat', 'dog', 'bear', 'bunny', 'panda', 'pig', 'fox', 'hamster', 'koala', 'tiger', 'penguin', 'frog', 'chick', 'sheep', 'mouse', 'ghost', 'mood-happy', 'mood-love', 'mood-cool', 'boba-milk', 'strawberry', 'peach'];
 
 export function Sticker({ name, size = 32, className = '', title }) {
   const s = STICKERS[name] || STICKERS['mood-happy'];
