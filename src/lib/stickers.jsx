@@ -223,7 +223,6 @@ export const STICKERS = {
           return <path key={i} d={`M${24 + c * 15.5} ${24 + s * 15.5} L${24 + c * 20.5} ${24 + s * 20.5}`} stroke={L} strokeWidth={2.6} strokeLinecap="round" />;
         })}
         <circle cx="24" cy="24" r="12" fill="#FFD45C" {...o} />
-        <Face y={24} s={0.82} />
       </>
     ),
   },
@@ -231,7 +230,6 @@ export const STICKERS = {
     name: '多雲', g: '天氣自然', r: () => (
       <>
         <path d="M13 37 Q5.5 37 5.5 30 Q5.5 23.5 12 23.5 Q12.5 15 21 14 Q28 13 31 19 Q33 17.5 36 18.5 Q42 20.5 41 27 Q44 29 43 33.5 Q42 37 38 37 Z" fill="#fff" {...o} />
-        <Face y={28.5} s={0.9} />
       </>
     ),
   },
@@ -240,7 +238,6 @@ export const STICKERS = {
       <>
         <path d="M13 31 Q5.5 31 5.5 24 Q5.5 17.5 12 17.5 Q12.5 9 21 8 Q28 7 31 13 Q33 11.5 36 12.5 Q42 14.5 41 21 Q44 23 43 27.5 Q42 31 38 31 Z" fill="#CFE0F2" {...o} />
         {[[15, 36], [24, 39], [33, 36]].map(([x, y]) => <path key={x} d={`M${x} ${y - 3} Q${x + 2.4} ${y + 0.5} ${x} ${y + 2} Q${x - 2.4} ${y + 0.5} ${x} ${y - 3} Z`} fill="#7CC6F2" stroke={L} strokeWidth={1.4} strokeLinejoin="round" />)}
-        <Face y={22} s={0.85} e="sad" />
       </>
     ),
   },
@@ -248,8 +245,7 @@ export const STICKERS = {
     name: '晚安', g: '天氣自然', r: () => (
       <>
         <path d="M29 7 Q14.5 8.5 12.5 22 Q11 36.5 24.5 41 Q35 44 41.5 34 Q29 35 23.5 26 Q19 16 29 7 Z" fill="#FFE07A" {...o} />
-        <Face x={19.5} y={28} s={0.68} e="sleep" />
-        <path d="M33 11 h5 l-5 5 h5" fill="none" {...o} strokeWidth={1.8} />
+        <Shine d="M17 18 Q18 13 22 10.5" />
       </>
     ),
   },
@@ -257,7 +253,6 @@ export const STICKERS = {
     name: '星星', g: '天氣自然', r: () => (
       <>
         <path d={starPath(24, 25.5, 20, 9.5)} fill="#FFD45C" {...o} strokeWidth={2.6} />
-        <Face y={27.5} s={0.78} />
       </>
     ),
   },
@@ -269,7 +264,6 @@ export const STICKERS = {
           return <circle key={i} cx={24 + Math.cos(a) * 10.5} cy={24 + Math.sin(a) * 10.5} r={7.8} fill="#FFB3C6" {...o} />;
         })}
         <circle cx="24" cy="24" r="8.5" fill="#FFD45C" {...o} />
-        <Face y={24} s={0.62} />
       </>
     ),
   },

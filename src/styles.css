@@ -113,6 +113,8 @@ svg { flex-shrink: 0; }
 .chips-row::-webkit-scrollbar { display: none; }
 .chips-row.tight { margin-bottom: 6px; }
 .chips-row.wrap { flex-wrap: wrap; }
+/* 平板、電腦沒有觸控滑動，分類標籤改成自動換行，才點得到右邊的項目 */
+@media (min-width: 641px), (hover: hover) and (pointer: fine) { .chips-row { flex-wrap: wrap; overflow-x: visible; } }
 .chip {
   display: inline-flex; align-items: center; gap: 5px; border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px;
   font-size: 0.8125rem; font-weight: 700; white-space: nowrap; background: var(--paper);
