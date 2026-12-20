@@ -3,6 +3,7 @@
 import { L, o, BLUSH, Eyes, Face, Shine, mood, boba, starPath, HEART } from './sticker-kit.jsx';
 import { MORE_STICKERS } from './stickers-more.jsx';
 import { PLACE_MAGIC_STICKERS } from './stickers-places-magic.jsx';
+import { EXTRA_STICKERS, EXTRA_AVATARS } from './stickers-extra.jsx';
 
 export const STICKERS = {
   // ---------- 心情 ----------
@@ -447,12 +448,12 @@ export const STICKERS = {
   },
 };
 
-Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS);
+Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS, EXTRA_STICKERS);
 // 原本的幾張移到「地點」
 ['house', 'beach', 'tent', 'mountain'].forEach((k) => { STICKERS[k].g = '地點'; });
 
-export const STICKER_GROUPS = ['心情', '飲料', '美食', '甜點水果', '約會', '魔法浪漫', '地點', '交通旅行', '生活', '學習工作', '運動', '動物', '天氣自然', '節日'].map((g) => [g, Object.keys(STICKERS).filter((k) => STICKERS[k].g === g)]);
-export const AVATAR_STICKERS = ['cat', 'dog', 'bear', 'bunny', 'panda', 'pig', 'fox', 'hamster', 'koala', 'tiger', 'penguin', 'frog', 'chick', 'sheep', 'mouse', 'ghost', 'mood-happy', 'mood-love', 'mood-cool', 'boba-milk', 'strawberry', 'peach'];
+export const STICKER_GROUPS = ['心情', '飲料', '美食', '甜點水果', '約會', '魔法浪漫', '地點', '交通旅行', '生活', '美妝穿搭', '學習工作', '手帳文具', '運動', '動物', '天氣自然', '節日'].map((g) => [g, Object.keys(STICKERS).filter((k) => STICKERS[k].g === g)]);
+export const AVATAR_STICKERS = ['cat', 'dog', 'bear', 'bunny', 'panda', 'pig', 'fox', 'hamster', 'koala', 'tiger', 'penguin', 'frog', 'chick', 'sheep', 'mouse', 'ghost', 'mood-happy', 'mood-love', 'mood-cool', 'boba-milk', 'strawberry', 'peach', ...EXTRA_AVATARS];
 
 export function Sticker({ name, size = 32, className = '', title }) {
   const s = STICKERS[name] || STICKERS['mood-happy'];
