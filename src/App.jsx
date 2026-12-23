@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { House, BookHeart, CalendarCheck, CalendarHeart, NotebookPen, Flag, Settings as SettingsIcon, PenLine, LayoutGrid, ChevronRight, Maximize, Minimize } from 'lucide-react';
+import { House, BookHeart, CalendarCheck, CalendarHeart, NotebookPen, Flag, Settings as SettingsIcon, PenLine, LayoutGrid, ChevronRight, Bell, Maximize, Minimize } from 'lucide-react';
 import { useCouple } from './lib/useCouple.js';
 import { useMedia } from './lib/useMedia.js';
 import { applyFont, applyTheme, todayKey } from './lib/utils.js';
 import { Sticker } from './lib/stickers.jsx';
 import { Avatar } from './components/ui.jsx';
 import { DiaryEditor, PhotoViewer } from './components/Diary.jsx';
+import { ReminderBar, ReminderCount, ReminderSheet } from './components/Reminders.jsx';
 import Home from './views/Home.jsx';
 import DiaryPage from './views/DiaryPage.jsx';
 import Habits from './views/Habits.jsx';
@@ -32,6 +33,7 @@ export default function App() {
   const [section, setSection] = useState(null);
   const [editor, setEditor] = useState(null);
   const [viewer, setViewer] = useState(null);
+  const [remindOpen, setRemindOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [joinCode] = useState(() => new URLSearchParams(location.search).get('join') || '');
   const [focus, setFocus] = useState(null);
@@ -64,9 +66,12 @@ export default function App() {
   if (s.couple === undefined) return <Splash text="打開我們的小日子…" />;
   if (!s.couple) return <Onboarding s={s} joinCode={joinCode} toast={toast} toastMsg={toastMsg} />;
 
-  const go = (v, sec = null) => { setView(v); setSection(sec); window.scrollTo(0, 0); };
+  const go = (v, sec = null) => { setView(v); setSection(sec); setFocus(null); window.scrollTo(0, 0); };
   const write = (date) => setEditor({ date: date || todayKey() });
   const openPhoto = (photos, index, diary) => setViewer({ photos, index, diary });
+  const openDiary = (d) => { go('home'); setFocus({ date: d.date, id: d.id, t: Date.now() }); };
+  // 點開某篇日記，就算知道那篇的提醒了
+  const openReminder = (d) => { setRemindOpen(false); openDiary(d); s.ackReminders(s.reminders.filter((r) => r.diary.id === d.id)); };
   const me = s.profileOf(s.me);
   const partner = s.partnerId ? s.profileOf(s.partnerId) : null;
   const toggleFs = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()).catch?.(() => {});
@@ -94,6 +99,7 @@ export default function App() {
         </div>
         <button className="side-add" onClick={() => write()}><PenLine size={18} strokeWidth={2.8} /> 寫日記</button>
         <nav>
+          <button className="side-item" onClick={() => setRemindOpen(true)}><Bell size={20} strokeWidth={2.3} />提醒<ReminderCount n={s.reminders.length} /></button>
           {NAV.map(([k, I, l]) => (
             <button key={k} className={`side-item ${view === k ? 'on' : ''}`} onClick={() => go(k)}><I size={20} strokeWidth={2.3} />{l}</button>
           ))}
@@ -112,9 +118,11 @@ export default function App() {
           <header className="topbar">
             <img src="./icon.svg" alt="" className="topbar-logo" />
             <b className="grow">{s.couple.title || 'MyCouple'}</b>
+            <button className="icon-btn plain remind-bell" onClick={() => setRemindOpen(true)} aria-label={`提醒，${s.reminders.length} 則未確認`}><Bell size={22} /><ReminderCount n={s.reminders.length} /></button>
             <button className="icon-btn plain" onClick={() => go('settings')} aria-label="設定"><SettingsIcon size={22} /></button>
           </header>
         )}
+        {view === 'home' && <ReminderBar s={s} onOpen={() => setRemindOpen(true)} />}
         {page}
       </main>
 
@@ -127,7 +135,8 @@ export default function App() {
       </nav>
 
       {editor && <DiaryEditor s={s} initial={editor} onClose={() => setEditor(null)} toast={toast} />}
-      {viewer && <PhotoViewer s={s} {...viewer} onClose={() => setViewer(null)} onOpenDiary={(d) => { setViewer(null); setFocus({ date: d.date, t: Date.now() }); go('home'); }} />}
+      {viewer && <PhotoViewer s={s} {...viewer} onClose={() => setViewer(null)} onOpenDiary={(d) => { setViewer(null); openDiary(d); }} />}
+      {remindOpen && <ReminderSheet s={s} onClose={() => setRemindOpen(false)} onOpenDiary={openReminder} />}
       {toastMsg && <div className="toast">{toastMsg}</div>}
     </div>
   );

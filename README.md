@@ -10,6 +10,7 @@ React + Vite 前端，Firebase（Google 登入 + Firestore）雲端同步，GitH
 |---|---|
 | 首頁 | 以月曆為主體，上方一條精簡的「在一起第 N 天」，右側（手機在下方）是選取日期的日記 |
 | 日記 | 每天可寫多篇，選一張心情貼圖、標題、內容、最多 9 張照片；另一半可以按愛心、留言 |
+| 提醒 | 另一半對自己的日記按愛心或留言時，網站內會出現提醒（首頁橫條＋鈴鐺數字），按一下「知道了」全部確認；確認紀錄跨裝置同步 |
 | 月曆／年曆 | 月曆每格顯示當天日記的貼圖縮圖（兩人各一張）、紀念日愛心、有照片的小點；年曆一次看 12 個月 |
 | 相簿 | 所有日記照片集中成牆，點開看大圖、左右滑動 |
 | 一起打卡 | 自訂項目（圖示、顏色），「各自打卡」格子左右兩半分別是兩人，「一起完成」任一人勾就算；週／月／年報表 |
@@ -81,11 +82,11 @@ npm run dev
 ## 資料結構
 
 ```
-users/{uid}                        { coupleId }
+users/{uid}                        { coupleId, seenReminders[] }
 invites/{code}                     { coupleId, createdBy, expiresAt }
 couples/{cid}                      { members[2], owner, title, startDate, theme, fontFamily, fontSize, holidays,
                                      profiles{uid:{nickname, avatar, avatarMode, avatarImg, photo, birthday}}, invite{code, expiresAt} }
-  ├ diaries/{id}                   { date, author, sticker, title, content, photos[{id, thumb, w, h}], reactions{uid:true}, comments[] }
+  ├ diaries/{id}                   { date, author, sticker, title, content, photos[{id, thumb, w, h}], reactions{uid:時間}, comments[] }
   ├ photos/{id}                    { data(壓縮後 JPEG), w, h, author, diaryId }
   ├ habits/{id}                    { name, icon, color, mode:'each'|'together', order }
   ├ checks/{YYYY-MM-DD}            { [habitId]: [uid…] }

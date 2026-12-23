@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, PenLine, Heart, CalendarDays, Grid3x3 } from 'lucide-react';
 import { Avatar, Seg, Empty, IconBadge } from '../components/ui.jsx';
 import { DiaryCard } from '../components/Diary.jsx';
@@ -16,6 +16,13 @@ export default function Home({ s, focus, onWrite, onEdit, onPhoto, toast, go }) 
     setMode('month'); setSel(focus.date);
     setYm({ y: Number(focus.date.slice(0, 4)), m: Number(focus.date.slice(5, 7)) });
   }, [focus]);
+  // 從提醒或照片點進來：捲到那篇日記（每次只捲一次）
+  const scrolled = useRef(0);
+  useEffect(() => {
+    if (!focus?.id || scrolled.current === focus.t) return;
+    const el = document.getElementById(`diary-${focus.id}`);
+    if (el) { scrolled.current = focus.t; el.scrollIntoView({ block: 'start' }); }
+  });
 
   const byDay = useMemo(() => {
     const map = {};

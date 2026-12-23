@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { backend } from './backend.js';
 import { addDays, todayKey } from './utils.js';
+import { buildReminders } from './reminders.js';
 
 const SUBS = ['diaries', 'habits', 'checks', 'anniversaries', 'notebooks', 'notes', 'wishes'];
 
@@ -119,9 +120,17 @@ export function useCouple() {
     if (d?.data) photoCache.set(pid, d.data);
     return d?.data || null;
   }, []); // eslint-disable-line
-  const toggleReaction = wrap((d) => backend.update(col(`diaries/${d.id}`), { [`reactions.${me}`]: d.reactions?.[me] ? backend.DEL() : true }));
+  // 愛心存按下的時間（舊資料是 true），提醒才知道先後
+  const toggleReaction = wrap((d) => backend.update(col(`diaries/${d.id}`), { [`reactions.${me}`]: d.reactions?.[me] ? backend.DEL() : Date.now() }));
   const addComment = wrap((d, text) => backend.update(col(`diaries/${d.id}`), { comments: [...(d.comments || []), { uid: me, text, at: Date.now() }] }));
   const deleteComment = wrap((d, at) => backend.update(col(`diaries/${d.id}`), { comments: (d.comments || []).filter((c) => !(c.at === at && c.uid === me)) }));
+
+  // ---------- 提醒 ----------
+  const reminders = useMemo(() => buildReminders({ diaries: data.diaries, me, seen: userDoc?.seenReminders }), [data.diaries, me, userDoc?.seenReminders]);
+  // 「知道了」記在自己的使用者文件，換手機或電腦也同步
+  const ackReminders = wrap(async (list) => {
+    if (list.length) await backend.addToList(`users/${me}`, 'seenReminders', list.map((r) => r.key));
+  });
 
   // ---------- 打卡 ----------
   const saveHabit = wrap(async (h) => {
@@ -162,7 +171,7 @@ export function useCouple() {
     for (let i = 0; i < 26; i++) {
       const d = addDays(t, -Math.floor(i * 1.7));
       const author = i % 3 === 0 ? P : me;
-      await backend.set(col(`diaries/${backend.newId()}`), { date: d, author, sticker: stickers[i % stickers.length], title: '', content: notes[i % notes.length], photos: [], createdAt: Date.now() - i * 1e6, updatedAt: Date.now(), reactions: i % 2 ? { [author === me ? P : me]: true } : {} }, false);
+      await backend.set(col(`diaries/${backend.newId()}`), { date: d, author, sticker: stickers[i % stickers.length], title: '', content: notes[i % notes.length], photos: [], createdAt: Date.now() - i * 1e6, updatedAt: Date.now(), reactions: i % 2 ? { [author === me ? P : me]: Date.now() - i * 6e5 } : {}, comments: i === 1 ? [{ uid: P, text: '下次再一起去！', at: Date.now() - 3e5 }] : [] }, false);
     }
     const habits = data.habits;
     for (let i = 0; i < 40; i++) {
@@ -190,6 +199,7 @@ export function useCouple() {
     signIn: wrap(() => backend.signIn()), signOut: wrap(() => backend.signOut()),
     createCouple, joinCouple, createInvite, updateCouple, updateProfile,
     saveDiary, deleteDiary, getPhoto, toggleReaction, addComment, deleteComment,
+    reminders, ackReminders,
     saveHabit, deleteHabit, reorderHabits, toggleCheck,
     saveAnniversary: saveDoc('anniversaries'), deleteAnniversary: removeDoc('anniversaries'),
     saveWish: saveDoc('wishes'), deleteWish: removeDoc('wishes'),

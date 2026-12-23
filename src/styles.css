@@ -326,6 +326,24 @@ input[type=date] { min-height: 44px; }
 .react-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 999px; font-size: 0.8125rem; font-weight: 700; max-width: 100%; }
 .react-btn.on { background: var(--pri); color: var(--priInk); }
 .react-btn.on { color: #c2185b; }
+/* ---------- 提醒 ---------- */
+.remind-count { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: inline-grid; place-items: center; background: #E5354B; color: #fff; font-size: 0.75rem; line-height: 1; }
+.side-item .remind-count { margin-left: auto; }
+.remind-bell { position: relative; }
+.remind-bell .remind-count { position: absolute; top: -3px; right: -5px; }
+.remind-bar { display: flex; align-items: center; gap: 10px; margin: 14px 16px 0; padding: 10px 12px; border: var(--bw) solid var(--line); border-radius: var(--r); background: var(--soft); box-shadow: var(--shadow); }
+.remind-bar-text { display: flex; align-items: center; gap: 10px; text-align: left; }
+.remind-bar b, .remind-bar small { display: block; }
+.remind-bar b { font-weight: 900; overflow-wrap: anywhere; }
+.remind-bar small, .remind-item small { font-size: 0.8125rem; opacity: .7; }
+.remind-bar .pill-btn { flex-shrink: 0; }
+.remind-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.remind-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid var(--line); border-radius: 14px; background: var(--soft); text-align: left; }
+.remind-item b { display: flex; align-items: center; gap: 5px; font-weight: 900; }
+.remind-item b svg { color: var(--priInk); }
+.remind-item small, .remind-text { display: block; overflow-wrap: anywhere; }
+.diary-card { scroll-margin-top: 76px; }
+
 .comments { margin-top: 10px; padding-top: 8px; border-top: 2px dashed color-mix(in srgb, var(--line) 20%, transparent); display: flex; flex-direction: column; gap: 8px; }
 .comment { display: flex; align-items: flex-start; gap: 8px; font-size: 0.875rem; }
 .comment b { font-weight: 900; }
@@ -622,6 +640,7 @@ input.note-title, h3.note-title { font-size: 1.25rem; font-weight: 900; border: 
   .main { max-width: none; min-height: calc(100vh - 48px); padding-bottom: 24px; border: var(--bw) solid var(--line); border-radius: 22px; box-shadow: 5px 5px 0 var(--line); }
   .local-banner { border-radius: 19px 19px 0 0; }
   .page, .home { padding: 26px 30px; }
+  .remind-bar { margin: 26px 30px -8px; }
   .page-title { font-size: 1.875rem; }
 
   /* 首頁：月曆為主體，右側為當天內容 */
