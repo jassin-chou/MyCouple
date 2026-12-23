@@ -4,6 +4,7 @@ import { L, o, BLUSH, Eyes, Face, Shine, mood, boba, starPath, HEART } from './s
 import { MORE_STICKERS } from './stickers-more.jsx';
 import { PLACE_MAGIC_STICKERS } from './stickers-places-magic.jsx';
 import { EXTRA_STICKERS, EXTRA_AVATARS } from './stickers-extra.jsx';
+import { PLACE_MORE_STICKERS } from './stickers-places2.jsx';
 
 export const STICKERS = {
   // ---------- 心情 ----------
@@ -448,7 +449,7 @@ export const STICKERS = {
   },
 };
 
-Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS, EXTRA_STICKERS);
+Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS, EXTRA_STICKERS, PLACE_MORE_STICKERS);
 // 原本的幾張移到「地點」
 ['house', 'beach', 'tent', 'mountain'].forEach((k) => { STICKERS[k].g = '地點'; });
 
