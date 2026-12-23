@@ -109,7 +109,7 @@ export function DiaryCard({ s, d, onEdit, onPhoto, toast, showDate = true }) {
   };
 
   return (
-    <article className="diary-card">
+    <article className="diary-card" id={`diary-${d.id}`}>
       <header>
         <div className="diary-head-text">
           {showDate && <b className="diary-date">{fmtLong(d.date)} <small>{weekday(d.date)}</small></b>}

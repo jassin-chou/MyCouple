@@ -51,6 +51,7 @@ function makeFirebase() {
     newId: () => doc(collection(db, '_')).id,
     set: (path, data, merge = true) => setDoc(doc(db, path), data, { merge }),
     update: (path, data) => updateDoc(doc(db, path), data),
+    addToList: (path, field, values) => updateDoc(doc(db, path), { [field]: arrayUnion(...values) }),
     remove: (path) => deleteDoc(doc(db, path)),
 
     // ---- 情侶綁定 ----
@@ -141,6 +142,9 @@ function makeLocal() {
     async update(path, data) {
       if (!store[path]) throw new Error('not found');
       store[path] = applyPatch(store[path], data); save();
+    },
+    async addToList(path, field, values) {
+      store[path] = { ...store[path], [field]: [...new Set([...(store[path]?.[field] || []), ...values])] }; save();
     },
     async remove(path) { delete store[path]; save(); },
     async createInvite() { throw new Error('本機試用模式無法邀請另一半，請先設定 Firebase'); },
