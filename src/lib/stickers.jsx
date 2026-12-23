@@ -6,6 +6,7 @@ import { PLACE_MAGIC_STICKERS } from './stickers-places-magic.jsx';
 import { EXTRA_STICKERS, EXTRA_AVATARS } from './stickers-extra.jsx';
 import { PLACE_MORE_STICKERS } from './stickers-places2.jsx';
 import { SKY_STICKERS } from './stickers-sky.jsx';
+import { FOOD_MORE_STICKERS } from './stickers-food2.jsx';
 
 export const STICKERS = {
   // ---------- 心情 ----------
@@ -450,7 +451,7 @@ export const STICKERS = {
   },
 };
 
-Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS, EXTRA_STICKERS, PLACE_MORE_STICKERS, SKY_STICKERS);
+Object.assign(STICKERS, MORE_STICKERS, PLACE_MAGIC_STICKERS, EXTRA_STICKERS, PLACE_MORE_STICKERS, SKY_STICKERS, FOOD_MORE_STICKERS);
 // 原本的幾張移到「地點」
 ['house', 'beach', 'tent', 'mountain'].forEach((k) => { STICKERS[k].g = '地點'; });
 
